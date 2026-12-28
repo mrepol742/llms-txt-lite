@@ -35,6 +35,7 @@ function llmsl_sanitize( $in ) {
 		'limit'        => min( 500, max( 1, absint( isset( $in['limit'] ) ? $in['limit'] : 100 ) ) ),
 		'intro'        => sanitize_textarea_field( isset( $in['intro'] ) ? $in['intro'] : '' ),
 		'extra'        => sanitize_textarea_field( isset( $in['extra'] ) ? $in['extra'] : '' ),
+		'robots'       => preg_replace( '/^(?!#)(?=.)/m', '# ', str_replace( "\r", '', sanitize_textarea_field( isset( $in['robots'] ) ? $in['robots'] : '' ) ) ),
 	);
 }
 
@@ -100,6 +101,9 @@ function llmsl_settings_page() {
 				</td></tr>
 				<tr><th scope="row">Extra Markdown</th><td>
 					<?php llmsl_textarea( 'extra', 5, 'Added to the end of llms.txt, for example contact details or key links.' ); ?>
+				</td></tr>
+				<tr><th scope="row">robots.txt notes</th><td>
+					<?php llmsl_textarea( 'robots', 10, 'Added to the end of robots.txt as comments. Leave blank to add nothing.' ); ?>
 				</td></tr>
 			</table>
 			<?php submit_button(); ?>

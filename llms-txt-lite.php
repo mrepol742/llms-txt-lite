@@ -2,7 +2,7 @@
 /**
  * Plugin Name: LLMs.txt Lite
  * Description: Serves /llms.txt and Markdown versions of posts and pages for AI agents. Search engines and visitors keep the normal HTML.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -30,6 +30,7 @@ function llmsl_defaults() {
 		'limit'        => 100,
 		'intro'        => '',
 		'extra'        => '',
+		'robots'       => "# AI/LLM friendly content\n# See https://llmstxt.org for the llms.txt specification\n# llms.txt provides curated content for AI assistants and LLMs\n\n# AI-friendly content locations\n# - /llms.txt - Curated overview for AI/LLMs (markdown)\n# - /llms-full.txt - Full expanded content for larger context windows\n# - /*.md - Markdown versions of public pages (append .md to the URL)",
 	);
 }
 
@@ -47,6 +48,15 @@ add_filter(
 	function ( $url ) {
 		return '.md' === substr( llmsl_path(), -3 ) ? false : $url;
 	}
+);
+add_filter(
+	'robots_txt',
+	function ( $output, $public ) {
+		$text = trim( llmsl_opt( 'robots' ) );
+		return $public && '' !== $text ? rtrim( $output ) . "\n\n" . $text . "\n" : $output;
+	},
+	20,
+	2
 );
 
 /** Path of the current request, relative to the WordPress home URL. */
@@ -74,6 +84,10 @@ function llmsl_route() {
 	}
 	if ( ! llmsl_opt( 'enable_md' ) ) {
 		return;
+	}
+
+	if ( '/llms-full.txt' === $path && llmsl_opt( 'enable_index' ) ) {
+		llmsl_send( llmsl_full(), 'text/plain', home_url( '/' ) );
 	}
 
 	$post_id = 0;

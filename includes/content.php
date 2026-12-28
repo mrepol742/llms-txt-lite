@@ -107,3 +107,28 @@ function llmsl_index() {
 	}
 	return apply_filters( 'llmsl_index', $out );
 }
+
+/** Every allowed page and post in one file. */
+function llmsl_full() {
+	$out = '';
+	foreach ( (array) llmsl_opt( 'post_types' ) as $type ) {
+		if ( ! post_type_exists( $type ) ) {
+			continue;
+		}
+		$posts = get_posts(
+			array(
+				'post_type'        => $type,
+				'post_status'      => 'publish',
+				'has_password'     => false,
+				'numberposts'      => (int) llmsl_opt( 'limit' ),
+				'suppress_filters' => false,
+			)
+		);
+		foreach ( $posts as $post ) {
+			if ( llmsl_is_allowed( $post ) ) {
+				$out .= llmsl_post_markdown( $post ) . "\n---\n\n";
+			}
+		}
+	}
+	return $out;
+}
